@@ -23,3 +23,5 @@ docker-data/
 
 # Прочее
 .DS_Store
+
+uploads/

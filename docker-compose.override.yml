@@ -4,6 +4,7 @@ services:
       target: development
     volumes:
       - ./services/api:/app
+      - ./uploads:/app/uploads
     environment:
       APP_CONFIG__DEPLOY_MODE: local
 

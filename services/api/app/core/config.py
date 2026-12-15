@@ -66,8 +66,9 @@ class Settings(BaseSettings):
     logging: LoggingConfig = LoggingConfig()
     deploy_mode: str = "production"
     app_base_url: str = "http://localhost:5173"
-    uploads_path: str = "uploads"
     admin_token_expire_minutes: int = 60
+    uploads_path: str = "uploads"
+    max_image_size_bytes: int = 10 * 1024 * 1024
 
 
 settings = Settings()
