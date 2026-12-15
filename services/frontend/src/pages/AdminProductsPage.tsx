@@ -1,3 +1,508 @@
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  App,
+  Button,
+  Card,
+  Form,
+  Image,
+  Input,
+  InputNumber,
+  Modal,
+  Select,
+  Space,
+  Table,
+  Tag,
+  Typography,
+  Upload,
+} from "antd";
+import {
+  DeleteOutlined,
+  EditOutlined,
+  PlusOutlined,
+  UploadOutlined,
+} from "@ant-design/icons";
+import type { UploadFile } from "antd";
+
+import {
+  catalogApi,
+  type ProductCreateInput,
+  type ProductSizeInput,
+} from "@/api/catalog";
+import { formatPrice } from "@/utils/format";
+import type { Product } from "@/types/catalog";
+
+const { Title, Text } = Typography;
+
+interface ProductFormValues {
+  name: string;
+  description?: string;
+  brand_id: string;
+  category_id: string;
+  price: number;
+  sizes: ProductSizeInput[];
+}
+
 export default function AdminProductsPage() {
-  return <div>Login</div>;
+  const { message } = App.useApp();
+  const queryClient = useQueryClient();
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
+  const [form] = Form.useForm<ProductFormValues>();
+  const [imageFile, setImageFile] = useState<UploadFile | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+  const [brandModalOpen, setBrandModalOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newBrandName, setNewBrandName] = useState("");
+
+  const { data: productsData, isLoading } = useQuery({
+    queryKey: ["admin-products"],
+    queryFn: () =>
+      catalogApi.listProducts({ include_inactive: true, page_size: 100 }),
+  });
+
+  const { data: categories = [] } = useQuery({
+    queryKey: ["categories"],
+    queryFn: catalogApi.listCategories,
+  });
+
+  const { data: brands = [] } = useQuery({
+    queryKey: ["brands"],
+    queryFn: catalogApi.listBrands,
+  });
+
+  const brandMap = new Map(brands.map((b) => [b.id, b.name]));
+  const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
+
+  const products = productsData?.items ?? [];
+
+  const openCreate = () => {
+    setEditing(null);
+    form.resetFields();
+    setImageFile(null);
+    setModalOpen(true);
+  };
+
+  const openEdit = (product: Product) => {
+    setEditing(product);
+    form.setFieldsValue({
+      name: product.name,
+      description: product.description ?? undefined,
+      brand_id: product.brand_id,
+      category_id: product.category_id,
+      price: Number(product.price),
+      sizes: product.sizes.map((s) => ({ size: s.size, stock: s.stock })),
+    });
+    setImageFile(null);
+    setModalOpen(true);
+  };
+
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    await queryClient.invalidateQueries({ queryKey: ["products"] });
+  };
+
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
+      setSaving(true);
+
+      let product: Product;
+      if (editing) {
+        product = await catalogApi.updateProduct(editing.id, values);
+      } else {
+        product = await catalogApi.createProduct(values as ProductCreateInput);
+      }
+
+      if (imageFile?.originFileObj) {
+        await catalogApi.uploadProductImage(
+          product.id,
+          imageFile.originFileObj,
+        );
+      }
+
+      message.success(editing ? "Товар обновлён" : "Товар создан");
+      setModalOpen(false);
+      setEditing(null);
+      setImageFile(null);
+      await refresh();
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось сохранить товар";
+      if (typeof detail === "string") message.error(detail);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeactivate = async (product: Product) => {
+    try {
+      if (product.is_active) {
+        await catalogApi.deactivateProduct(product.id);
+        message.success("Товар снят с продажи");
+      } else {
+        await catalogApi.updateProduct(product.id, { is_active: true });
+        message.success("Товар возвращён в продажу");
+      }
+      await refresh();
+    } catch {
+      message.error("Не удалось изменить статус товара");
+    }
+  };
+
+  const handleCreateCategory = async () => {
+    if (!newCategoryName.trim()) return;
+    try {
+      await catalogApi.createCategory(newCategoryName.trim());
+      message.success("Категория создана");
+      setNewCategoryName("");
+      setCategoryModalOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось создать категорию";
+      message.error(detail);
+    }
+  };
+
+  const handleCreateBrand = async () => {
+    if (!newBrandName.trim()) return;
+    try {
+      await catalogApi.createBrand(newBrandName.trim());
+      message.success("Бренд создан");
+      setNewBrandName("");
+      setBrandModalOpen(false);
+      await queryClient.invalidateQueries({ queryKey: ["brands"] });
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось создать бренд";
+      message.error(detail);
+    }
+  };
+
+  return (
+    <div style={{ maxWidth: 1400, margin: "0 auto" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 24,
+          flexWrap: "wrap",
+          gap: 12,
+        }}
+      >
+        <div>
+          <Title level={2} style={{ margin: 0 }}>
+            Товары
+          </Title>
+          <Text type="secondary">Управление каталогом обуви.</Text>
+        </div>
+        <Space>
+          <Button onClick={() => setCategoryModalOpen(true)}>
+            + Категория
+          </Button>
+          <Button onClick={() => setBrandModalOpen(true)}>+ Бренд</Button>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            style={{ background: "#1f4d3a", borderColor: "#1f4d3a" }}
+            onClick={openCreate}
+          >
+            Добавить товар
+          </Button>
+        </Space>
+      </div>
+
+      <Card style={{ borderRadius: 12 }}>
+        <Table<Product>
+          rowKey="id"
+          loading={isLoading}
+          dataSource={products}
+          pagination={{ pageSize: 20 }}
+          scroll={{ x: 1100 }}
+          columns={[
+            {
+              title: "Фото",
+              width: 80,
+              render: (_, product) =>
+                product.thumbnail_key ? (
+                  <Image
+                    src={`/api/v1/products/${product.id}/thumbnail`}
+                    width={56}
+                    height={56}
+                    style={{ objectFit: "cover", borderRadius: 8 }}
+                    preview={false}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: 56,
+                      height: 56,
+                      background: "#f5f5f5",
+                      borderRadius: 8,
+                    }}
+                  />
+                ),
+            },
+            {
+              title: "Название",
+              dataIndex: "name",
+              render: (name: string, product) => (
+                <div>
+                  <div style={{ fontWeight: 600 }}>{name}</div>
+                  {product.description && (
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: "#8c8c8c",
+                        maxWidth: 320,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {product.description}
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+            {
+              title: "Бренд",
+              dataIndex: "brand_id",
+              width: 140,
+              render: (id: string) => brandMap.get(id) ?? "—",
+            },
+            {
+              title: "Категория",
+              dataIndex: "category_id",
+              width: 160,
+              render: (id: string) => categoryMap.get(id) ?? "—",
+            },
+            {
+              title: "Цена",
+              dataIndex: "price",
+              width: 120,
+              render: (price: string) => formatPrice(price),
+            },
+            {
+              title: "Размеры",
+              width: 200,
+              render: (_, product) => (
+                <Space size={4} wrap>
+                  {product.sizes.map((s) => (
+                    <Tag
+                      key={s.size}
+                      color={s.stock > 0 ? "green" : "default"}
+                    >
+                      {s.size} ({s.stock})
+                    </Tag>
+                  ))}
+                </Space>
+              ),
+            },
+            {
+              title: "Статус",
+              dataIndex: "is_active",
+              width: 110,
+              render: (active: boolean) =>
+                active ? (
+                  <Tag color="green">В продаже</Tag>
+                ) : (
+                  <Tag color="red">Снят</Tag>
+                ),
+            },
+            {
+              title: "",
+              width: 110,
+              render: (_, product) => (
+                <Space>
+                  <Button
+                    type="text"
+                    icon={<EditOutlined />}
+                    onClick={() => openEdit(product)}
+                  />
+                  <Button
+                    type="text"
+                    danger={product.is_active}
+                    icon={<DeleteOutlined />}
+                    onClick={() => handleDeactivate(product)}
+                  />
+                </Space>
+              ),
+            },
+          ]}
+        />
+      </Card>
+
+      {/* Модалка создания/редактирования */}
+      <Modal
+        title={editing ? "Редактирование товара" : "Новый товар"}
+        open={modalOpen}
+        onCancel={() => setModalOpen(false)}
+        onOk={handleSave}
+        confirmLoading={saving}
+        okText="Сохранить"
+        cancelText="Отмена"
+        width={640}
+        destroyOnClose
+      >
+        <Form<ProductFormValues>
+          form={form}
+          layout="vertical"
+          initialValues={{ sizes: [{ size: "", stock: 0 }] }}
+        >
+          <Form.Item
+            label="Название"
+            name="name"
+            rules={[{ required: true, message: "Введите название" }]}
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item label="Описание" name="description">
+            <Input.TextArea rows={3} />
+          </Form.Item>
+          <Space style={{ width: "100%" }} size="middle">
+            <Form.Item
+              label="Бренд"
+              name="brand_id"
+              rules={[{ required: true, message: "Выберите бренд" }]}
+              style={{ flex: 1, minWidth: 200 }}
+            >
+              <Select
+                options={brands.map((b) => ({ value: b.id, label: b.name }))}
+                placeholder="Выберите бренд"
+              />
+            </Form.Item>
+            <Form.Item
+              label="Категория"
+              name="category_id"
+              rules={[{ required: true, message: "Выберите категорию" }]}
+              style={{ flex: 1, minWidth: 200 }}
+            >
+              <Select
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                }))}
+                placeholder="Выберите категорию"
+              />
+            </Form.Item>
+          </Space>
+          <Form.Item
+            label="Цена, ₽"
+            name="price"
+            rules={[{ required: true, message: "Введите цену" }]}
+          >
+            <InputNumber min={1} style={{ width: 200 }} />
+          </Form.Item>
+
+          <Form.Item label="Размеры и остатки">
+            <Form.List name="sizes">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.map((field) => (
+                    <Space
+                      key={field.key}
+                      style={{ display: "flex", marginBottom: 8 }}
+                    >
+                      <Form.Item
+                        name={[field.name, "size"]}
+                        rules={[
+                          { required: true, message: "Размер" },
+                        ]}
+                        style={{ marginBottom: 0 }}
+                      >
+                        <Input placeholder="42" style={{ width: 100 }} />
+                      </Form.Item>
+                      <Form.Item
+                        name={[field.name, "stock"]}
+                        rules={[
+                          { required: true, message: "Остаток" },
+                        ]}
+                        style={{ marginBottom: 0 }}
+                      >
+                        <InputNumber
+                          min={0}
+                          placeholder="Остаток"
+                          style={{ width: 120 }}
+                        />
+                      </Form.Item>
+                      <Button
+                        type="text"
+                        danger
+                        onClick={() => remove(field.name)}
+                      >
+                        Удалить
+                      </Button>
+                    </Space>
+                  ))}
+                  <Button
+                    type="dashed"
+                    onClick={() => add({ size: "", stock: 0 })}
+                    block
+                  >
+                    + Добавить размер
+                  </Button>
+                </>
+              )}
+            </Form.List>
+          </Form.Item>
+
+          <Form.Item label="Изображение">
+            <Upload
+              listType="picture"
+              maxCount={1}
+              accept="image/*"
+              beforeUpload={(file) => {
+                setImageFile({ uid: file.uid, name: file.name, originFileObj: file } as UploadFile);
+                return false;
+              }}
+              fileList={imageFile ? [imageFile] : []}
+              onRemove={() => setImageFile(null)}
+            >
+              <Button icon={<UploadOutlined />}>Выбрать файл</Button>
+            </Upload>
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      {/* Модалка категории */}
+      <Modal
+        title="Новая категория"
+        open={categoryModalOpen}
+        onCancel={() => setCategoryModalOpen(false)}
+        onOk={handleCreateCategory}
+        okText="Создать"
+      >
+        <Input
+          placeholder="Например, Кроссовки"
+          value={newCategoryName}
+          onChange={(e) => setNewCategoryName(e.target.value)}
+        />
+      </Modal>
+
+      {/* Модалка бренда */}
+      <Modal
+        title="Новый бренд"
+        open={brandModalOpen}
+        onCancel={() => setBrandModalOpen(false)}
+        onOk={handleCreateBrand}
+        okText="Создать"
+      >
+        <Input
+          placeholder="Например, Nike"
+          value={newBrandName}
+          onChange={(e) => setNewBrandName(e.target.value)}
+        />
+      </Modal>
+    </div>
+  );
 }

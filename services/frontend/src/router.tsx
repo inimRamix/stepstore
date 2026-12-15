@@ -3,7 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import AdminRoute from "@/components/AdminRoute";
 import AppLayout from "@/components/AppLayout";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import PublicLayout from "@/components/PublicLayout";
+import RootLayout from "@/components/RootLayout";
 import ActivateAdminPage from "@/pages/ActivateAdminPage";
 import AdminOrdersPage from "@/pages/AdminOrdersPage";
 import AdminProductsPage from "@/pages/AdminProductsPage";
@@ -21,21 +21,21 @@ export const router = createBrowserRouter([
   { path: "/register", element: <RegisterPage /> },
   { path: "/admin/activate", element: <ActivateAdminPage /> },
 
-  // Публичная витрина — доступна всем
+  // Публичные страницы: для гостя — PublicLayout, для авторизованного — AppLayout
   {
-    element: <PublicLayout />,
+    element: <RootLayout />,
     children: [
       { path: "/", element: <CatalogPage /> },
       { path: "/products/:id", element: <ProductPage /> },
     ],
   },
 
-  // Личный кабинет и админка — только для авторизованных
+  // Защищённые: ProtectedRoute снаружи, AppLayout внутри
   {
-    element: <AppLayout />,
+    element: <ProtectedRoute />,
     children: [
       {
-        element: <ProtectedRoute />,
+        element: <AppLayout />,
         children: [
           { path: "/cart", element: <CartPage /> },
           { path: "/orders", element: <OrdersPage /> },

@@ -31,4 +31,50 @@ export const catalogApi = {
 
   createBrand: async (name: string) =>
     (await api.post<Brand>("/v1/brands", { name })).data,
+
+  createProduct: async (data: ProductCreateInput) =>
+    (await api.post<Product>("/v1/products", data)).data,
+
+  updateProduct: async (id: string, data: ProductUpdateInput) =>
+    (await api.patch<Product>(`/v1/products/${id}`, data)).data,
+
+  deactivateProduct: async (id: string) => {
+    await api.delete(`/v1/products/${id}`);
+  },
+
+  uploadProductImage: async (id: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return (
+      await api.post<{ image_key: string; thumbnail_key: string }>(
+        `/v1/products/${id}/image`,
+        form,
+        { headers: { "Content-Type": "multipart/form-data" } },
+      )
+    ).data;
+  },
 };
+
+export interface ProductSizeInput {
+  size: string;
+  stock: number;
+}
+
+export interface ProductCreateInput {
+  name: string;
+  description?: string | null;
+  brand_id: string;
+  category_id: string;
+  price: number;
+  sizes: ProductSizeInput[];
+}
+
+export interface ProductUpdateInput {
+  name?: string;
+  description?: string | null;
+  brand_id?: string;
+  category_id?: string;
+  price?: number;
+  sizes?: ProductSizeInput[];
+  is_active?: boolean;
+}

@@ -26,7 +26,6 @@ export default function AppLayout() {
 
   const customerMenu = [
     { key: "catalog", icon: <AppstoreOutlined />, label: "Каталог" },
-    { key: "cart", icon: <ShoppingCartOutlined />, label: "Корзина" },
     { key: "orders", icon: <ShoppingOutlined />, label: "Мои заказы" },
   ];
 
@@ -204,18 +203,6 @@ export default function AppLayout() {
               {currentLabel}
             </Text>
           </div>
-          <Space>
-            {!isAdmin && (
-              <Button
-                type="primary"
-                icon={<ShoppingCartOutlined />}
-                style={{ background: "#1f4d3a", borderColor: "#1f4d3a" }}
-                onClick={() => navigate("/cart")}
-              >
-                Корзина
-              </Button>
-            )}
-          </Space>
         </Header>
 
         <Content
