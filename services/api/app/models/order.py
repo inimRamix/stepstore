@@ -20,8 +20,9 @@ from app.db.base import Base
 
 class OrderStatus(str, PyEnum):
     NEW = "new"
-    PAID = "paid"
+    ASSEMBLING = "assembling"
     SHIPPED = "shipped"
+    DELIVERED = "delivered"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
 
