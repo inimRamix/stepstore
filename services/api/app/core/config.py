@@ -10,6 +10,23 @@ LOG_DEFAULT_FORMAT = (
 )
 
 
+class ApiV1Prefix(BaseModel):
+    prefix: str = "/v1"
+    admin: str = "/admin"
+    auth: str = "/auth"
+    users: str = "/users"
+    categories: str = "/categories"
+    brands: str = "/brands"
+    products: str = "/products"
+    cart: str = "/cart"
+    orders: str = "/orders"
+
+
+class ApiPrefix(BaseModel):
+    prefix: str = "/api"
+    v1: ApiV1Prefix = ApiV1Prefix()
+
+
 class DatabaseConfig(BaseModel):
     url: PostgresDsn
     echo: bool = False
@@ -43,12 +60,14 @@ class Settings(BaseSettings):
         env_nested_delimiter="__",
         env_prefix="APP_CONFIG__",
     )
+    api: ApiPrefix = ApiPrefix()
     db: DatabaseConfig
     jwt: JwtConfig
     logging: LoggingConfig = LoggingConfig()
     deploy_mode: str = "production"
     app_base_url: str = "http://localhost:5173"
     uploads_path: str = "uploads"
+    admin_token_expire_minutes: int = 60
 
 
 settings = Settings()
