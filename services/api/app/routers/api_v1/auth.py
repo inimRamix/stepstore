@@ -18,6 +18,7 @@ from app.schemas.auth import (
     RegisterRequest,
     TokenResponse,
     UserMeRead,
+    UserMeUpdate,
 )
 
 router = APIRouter(prefix=settings.api.v1.auth, tags=["Auth"])
@@ -81,4 +82,19 @@ async def login(
 async def get_me(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> User:
+    return current_user
+
+
+@router.patch("/me", response_model=UserMeRead)
+async def update_me(
+    data: UserMeUpdate,
+    current_user: Annotated[User, Depends(get_current_user)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+):
+    if data.full_name is not None:
+        current_user.full_name = data.full_name
+    if data.phone is not None:
+        current_user.phone = data.phone
+    await session.commit()
+    await session.refresh(current_user)
     return current_user

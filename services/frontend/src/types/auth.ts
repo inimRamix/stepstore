@@ -4,6 +4,8 @@ export interface UserMe {
   id: string;
   email: string;
   role: UserRole;
+  full_name: string | null;
+  phone: string | null;
 }
 
 export interface TokenResponse {

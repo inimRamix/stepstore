@@ -141,6 +141,12 @@ export default function AppLayout() {
               style={{ borderRight: 0 }}
               items={[
                 {
+                  key: "profile",
+                  icon: <UserOutlined />,
+                  label: "Профиль",
+                  onClick: () => navigate("/profile"),
+                },
+                {
                   key: "logout",
                   icon: <LogoutOutlined />,
                   label: "Выйти",

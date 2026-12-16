@@ -7,6 +7,11 @@ import type {
   UserMe,
 } from "@/types/auth";
 
+export interface UserMeUpdate {
+  full_name?: string | null;
+  phone?: string | null;
+}
+
 export const authApi = {
   login: async (data: LoginRequest) =>
     (await api.post<TokenResponse>("/v1/auth/login", data)).data,
@@ -23,4 +28,7 @@ export const authApi = {
         data,
       )
     ).data,
+
+  updateMe: async (data: UserMeUpdate) =>
+    (await api.patch<UserMe>("/v1/auth/me", data)).data,
 };

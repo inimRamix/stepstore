@@ -23,6 +23,8 @@ import { ordersApi } from "@/api/orders";
 import { formatPrice } from "@/utils/format";
 import type { CartItem } from "@/types/cart";
 
+import { useAuthStore } from "@/store/auth";
+
 const { Title, Text } = Typography;
 
 interface CheckoutForm {
@@ -34,6 +36,7 @@ export default function CartPage() {
   const { message } = App.useApp();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
 
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -299,11 +302,16 @@ export default function CartPage() {
         confirmLoading={submitting}
         okText="Подтвердить"
         cancelText="Отмена"
+        destroyOnHidden
       >
         <Form<CheckoutForm>
           form={form}
           layout="vertical"
           onFinish={handleCheckout}
+          initialValues={{
+            contact_name: user?.full_name ?? "",
+            contact_phone: user?.phone ?? "",
+          }}
         >
           <Form.Item
             label="ФИО получателя"

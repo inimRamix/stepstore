@@ -13,6 +13,8 @@ interface AuthState {
   loadMe: () => Promise<void>;
   setToken: (token: string) => Promise<void>;
   logout: () => void;
+  updateProfile: (data: { full_name?: string | null;
+  phone?: string | null }) => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -61,5 +63,10 @@ export const useAuthStore = create<AuthState>((set) => ({
   logout: () => {
     localStorage.removeItem(TOKEN_KEY);
     set({ token: null, user: null });
+  },
+
+  updateProfile: async (data) => {
+    await authApi.updateMe(data);
+    await useAuthStore.getState().loadMe();
   },
 }));

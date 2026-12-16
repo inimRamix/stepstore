@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.user import UserRole
 from app.schemas.validators import Password
@@ -27,3 +27,10 @@ class UserMeRead(BaseModel):
     id: UUID
     email: EmailStr
     role: UserRole
+    full_name: str | None = None
+    phone: str | None = None
+
+
+class UserMeUpdate(BaseModel):
+    full_name: str | None = Field(default=None, max_length=255)
+    phone: str | None = Field(default=None, max_length=50)

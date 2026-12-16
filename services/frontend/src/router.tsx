@@ -14,6 +14,7 @@ import LoginPage from "@/pages/LoginPage";
 import OrderDetailPage from "@/pages/OrderDetailPage";
 import OrdersPage from "@/pages/OrdersPage";
 import ProductPage from "@/pages/ProductPage";
+import ProfilePage from "@/pages/ProfilePage";
 import RegisterPage from "@/pages/RegisterPage";
 
 export const router = createBrowserRouter([
@@ -40,6 +41,7 @@ export const router = createBrowserRouter([
           { path: "/cart", element: <CartPage /> },
           { path: "/orders", element: <OrdersPage /> },
           { path: "/orders/:id", element: <OrderDetailPage /> },
+          { path: "/profile", element: <ProfilePage /> },
           {
             element: <AdminRoute />,
             children: [
