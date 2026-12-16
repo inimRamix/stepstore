@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 import { authApi } from "@/api/auth";
 import { TOKEN_KEY } from "@/constants";
-import type { LoginRequest, RegisterRequest, UserMe } from "@/types/auth";
+import type { LoginRequest, RegisterRequest, UserMe, UserMeUpdate } from "@/types/auth";
 
 interface AuthState {
   token: string | null;
@@ -13,8 +13,7 @@ interface AuthState {
   loadMe: () => Promise<void>;
   setToken: (token: string) => Promise<void>;
   logout: () => void;
-  updateProfile: (data: { full_name?: string | null;
-  phone?: string | null }) => Promise<void>;
+  updateProfile: (data: UserMeUpdate) => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({

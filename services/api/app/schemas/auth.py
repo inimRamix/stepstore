@@ -32,5 +32,6 @@ class UserMeRead(BaseModel):
 
 
 class UserMeUpdate(BaseModel):
+    email: EmailStr | None = None
     full_name: str | None = Field(default=None, max_length=255)
     phone: str | None = Field(default=None, max_length=50)

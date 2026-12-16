@@ -14,3 +14,7 @@
   border-left: 3px solid #1f4d3a;
   font-weight: 600;
 }
+.ant-menu-light .ant-menu-item-selected {
+  border-left: 3px solid #1f4d3a;
+  padding-left: calc(16px - 3px) !important;
+}

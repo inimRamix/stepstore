@@ -137,7 +137,7 @@ export default function AppLayout() {
           >
             <Menu
               mode="inline"
-              selectable={false}
+              selectedKeys={activeRoot === "profile" ? ["profile"] : []}
               style={{ borderRight: 0 }}
               items={[
                 {

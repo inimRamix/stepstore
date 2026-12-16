@@ -5,12 +5,8 @@ import type {
   RegisterRequest,
   TokenResponse,
   UserMe,
+  UserMeUpdate,
 } from "@/types/auth";
-
-export interface UserMeUpdate {
-  full_name?: string | null;
-  phone?: string | null;
-}
 
 export const authApi = {
   login: async (data: LoginRequest) =>

@@ -8,6 +8,12 @@ export interface UserMe {
   phone: string | null;
 }
 
+export interface UserMeUpdate {
+  email?: string;
+  full_name?: string | null;
+  phone?: string | null;
+}
+
 export interface TokenResponse {
   access_token: string;
   token_type: string;

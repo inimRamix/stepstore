@@ -91,10 +91,22 @@ async def update_me(
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ):
+    if data.email is not None and data.email != current_user.email:
+        existing = await session.execute(
+            select(User).where(User.email == data.email).limit(1)
+        )
+        if existing.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Пользователь с таким email уже существует",
+            )
+        current_user.email = data.email
+
     if data.full_name is not None:
         current_user.full_name = data.full_name
     if data.phone is not None:
         current_user.phone = data.phone
+
     await session.commit()
     await session.refresh(current_user)
     return current_user

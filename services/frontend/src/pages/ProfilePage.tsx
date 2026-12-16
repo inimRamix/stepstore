@@ -2,10 +2,12 @@ import { App, Button, Card, Form, Input, Typography } from "antd";
 import { useState } from "react";
 
 import { useAuthStore } from "@/store/auth";
+import { formatPhone } from "@/utils/format";
 
 const { Title, Text } = Typography;
 
 interface FormValues {
+  email: string;
   full_name: string;
   phone: string;
 }
@@ -20,12 +22,16 @@ export default function ProfilePage() {
     setLoading(true);
     try {
       await updateProfile({
+        email: values.email.trim(),
         full_name: values.full_name.trim() || null,
         phone: values.phone.trim() || null,
       });
       message.success("Профиль сохранён");
-    } catch {
-      message.error("Не удалось сохранить профиль");
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось сохранить профиль";
+      message.error(detail);
     } finally {
       setLoading(false);
     }
@@ -45,12 +51,20 @@ export default function ProfilePage() {
           layout="vertical"
           onFinish={onFinish}
           initialValues={{
+            email: user?.email ?? "",
             full_name: user?.full_name ?? "",
-            phone: user?.phone ?? "",
+            phone: formatPhone(user?.phone ?? ""),
           }}
         >
-          <Form.Item label="Email">
-            <Input value={user?.email} disabled />
+          <Form.Item
+            label="Email"
+            name="email"
+            rules={[
+              { required: true, message: "Введите email" },
+              { type: "email", message: "Некорректный email" },
+            ]}
+          >
+            <Input placeholder="you@example.com" />
           </Form.Item>
 
           <Form.Item
@@ -64,6 +78,7 @@ export default function ProfilePage() {
           <Form.Item
             label="Телефон"
             name="phone"
+            getValueFromEvent={(e) => formatPhone(e.target.value)}
             rules={[{ max: 50, message: "Слишком длинное значение" }]}
           >
             <Input placeholder="+7 (900) 000-00-00" />

@@ -20,7 +20,7 @@ import { useNavigate } from "react-router-dom";
 
 import { cartApi } from "@/api/cart";
 import { ordersApi } from "@/api/orders";
-import { formatPrice } from "@/utils/format";
+import { formatPrice, formatPhone } from "@/utils/format";
 import type { CartItem } from "@/types/cart";
 
 import { useAuthStore } from "@/store/auth";
@@ -310,7 +310,7 @@ export default function CartPage() {
           onFinish={handleCheckout}
           initialValues={{
             contact_name: user?.full_name ?? "",
-            contact_phone: user?.phone ?? "",
+            contact_phone: formatPhone(user?.phone ?? ""),
           }}
         >
           <Form.Item
@@ -323,6 +323,7 @@ export default function CartPage() {
           <Form.Item
             label="Телефон"
             name="contact_phone"
+            getValueFromEvent={(e) => formatPhone(e.target.value)}
             rules={[{ required: true, message: "Введите телефон" }]}
           >
             <Input placeholder="+7 (900) 000-00-00" />
