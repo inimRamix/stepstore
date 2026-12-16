@@ -1,4 +1,4 @@
-import { Avatar, Button, Layout, Menu, Space, Typography } from "antd";
+import { Avatar, Layout, Menu, Typography } from "antd";
 import {
   AppstoreOutlined,
   LogoutOutlined,
@@ -26,6 +26,7 @@ export default function AppLayout() {
 
   const customerMenu = [
     { key: "catalog", icon: <AppstoreOutlined />, label: "Каталог" },
+    { key: "cart", icon: <ShoppingCartOutlined />, label: "Корзина" },
     { key: "orders", icon: <ShoppingOutlined />, label: "Мои заказы" },
   ];
 
@@ -37,9 +38,11 @@ export default function AppLayout() {
   ];
 
   const menuItems = isAdmin ? adminMenu : customerMenu;
-  const activeRoot = isAdmin && location.pathname.startsWith("/admin")
-    ? location.pathname.split("/").slice(0, 2).join("/")
-    : selectedKey;
+
+  const activeRoot =
+    isAdmin && location.pathname.startsWith("/admin")
+      ? location.pathname.split("/").slice(1, 3).join("/")
+      : selectedKey;
 
   const currentLabel =
     menuItems.find(

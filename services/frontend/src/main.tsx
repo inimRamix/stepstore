@@ -15,7 +15,21 @@ const queryClient = new QueryClient({
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ConfigProvider locale={ruRU}>
+      <ConfigProvider
+        locale={ruRU}
+        theme={{
+          token: {
+            colorPrimary: "#1f4d3a",
+          },
+          components: {
+            Menu: {
+              itemSelectedBg: "#1f4d3a",
+              itemSelectedColor: "#ffffff",
+              itemHoverBg: "#e8f0eb",
+            },
+          },
+        }}
+      >
         <AntApp>
           <App />
         </AntApp>

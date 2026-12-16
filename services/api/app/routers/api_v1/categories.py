@@ -3,6 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -64,5 +65,14 @@ async def delete_category(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Категория не найдена"
         )
-    await session.delete(category)
-    await session.commit()
+    try:
+        await session.delete(category)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Категория используется в товарах и не может быть удалена."
+            ),
+        )

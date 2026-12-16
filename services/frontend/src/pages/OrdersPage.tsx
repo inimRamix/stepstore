@@ -59,7 +59,7 @@ export default function OrdersPage() {
               {
                 title: "Дата",
                 dataIndex: "created_at",
-                render: (date: string) => new Date(date).toLocaleString("ru-RU"),
+                render: (date: string) => new Date(date).toLocaleDateString("ru-RU"),
               },
               {
                 title: "Позиций",

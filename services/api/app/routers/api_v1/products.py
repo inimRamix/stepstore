@@ -13,6 +13,7 @@ from fastapi import (
 )
 from fastapi.responses import Response
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -233,7 +234,7 @@ async def update_product(
 
 
 @router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def deactivate_product(
+async def delete_product(
     product_id: uuid.UUID,
     admin: Annotated[User, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
@@ -243,8 +244,24 @@ async def deactivate_product(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Товар не найден"
         )
-    product.is_active = False
-    await session.commit()
+
+    if product.image_key:
+        await storage.delete(product.image_key)
+    if product.thumbnail_key:
+        await storage.delete(product.thumbnail_key)
+
+    try:
+        await session.delete(product)
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=(
+                "Товар используется в заказах и не может быть удалён. "
+                "Снимите его с продажи через статус."
+            ),
+        )
 
 
 def _media_type_from_key(key: str) -> str:

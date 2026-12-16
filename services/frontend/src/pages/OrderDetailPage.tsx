@@ -75,12 +75,6 @@ export default function OrderDetailPage() {
             <Title level={3} style={{ margin: 0 }}>
               Заказ от {new Date(order.created_at).toLocaleDateString("ru-RU")}
             </Title>
-            <Text type="secondary">
-              {new Date(order.created_at).toLocaleTimeString("ru-RU", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </Text>
           </div>
           <Tag color={statusInfo.color} style={{ fontSize: 14, padding: "4px 12px" }}>
             {statusInfo.text}

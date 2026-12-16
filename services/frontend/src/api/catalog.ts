@@ -38,7 +38,7 @@ export const catalogApi = {
   updateProduct: async (id: string, data: ProductUpdateInput) =>
     (await api.patch<Product>(`/v1/products/${id}`, data)).data,
 
-  deactivateProduct: async (id: string) => {
+  deleteProduct: async (id: string) => {
     await api.delete(`/v1/products/${id}`);
   },
 

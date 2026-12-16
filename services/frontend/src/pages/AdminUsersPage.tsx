@@ -86,7 +86,7 @@ export default function AdminUsersPage() {
               title: "Дата регистрации",
               dataIndex: "created_at",
               width: 180,
-              render: (date: string) => new Date(date).toLocaleString("ru-RU"),
+              render: (date: string) => new Date(date).toLocaleDateString("ru-RU"),
             },
             {
               title: "",

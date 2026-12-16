@@ -8,9 +8,12 @@ import {
   Image,
   Input,
   InputNumber,
+  List,
   Modal,
+  Popconfirm,
   Select,
   Space,
+  Switch,
   Table,
   Tag,
   Typography,
@@ -24,13 +27,14 @@ import {
 } from "@ant-design/icons";
 import type { UploadFile } from "antd";
 
+import { api } from "@/api/client";
 import {
   catalogApi,
   type ProductCreateInput,
   type ProductSizeInput,
 } from "@/api/catalog";
 import { formatPrice } from "@/utils/format";
-import type { Product } from "@/types/catalog";
+import type { Brand, Category, Product } from "@/types/catalog";
 
 const { Title, Text } = Typography;
 
@@ -79,6 +83,11 @@ export default function AdminProductsPage() {
 
   const products = productsData?.items ?? [];
 
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["admin-products"] });
+    await queryClient.invalidateQueries({ queryKey: ["products"] });
+  };
+
   const openCreate = () => {
     setEditing(null);
     form.resetFields();
@@ -100,11 +109,6 @@ export default function AdminProductsPage() {
     setModalOpen(true);
   };
 
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["admin-products"] });
-    await queryClient.invalidateQueries({ queryKey: ["products"] });
-  };
-
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
@@ -114,7 +118,9 @@ export default function AdminProductsPage() {
       if (editing) {
         product = await catalogApi.updateProduct(editing.id, values);
       } else {
-        product = await catalogApi.createProduct(values as ProductCreateInput);
+        product = await catalogApi.createProduct(
+          values as ProductCreateInput,
+        );
       }
 
       if (imageFile?.originFileObj) {
@@ -139,18 +145,27 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleDeactivate = async (product: Product) => {
+  const handleToggleActive = async (product: Product) => {
     try {
-      if (product.is_active) {
-        await catalogApi.deactivateProduct(product.id);
-        message.success("Товар снят с продажи");
-      } else {
-        await catalogApi.updateProduct(product.id, { is_active: true });
-        message.success("Товар возвращён в продажу");
-      }
+      await catalogApi.updateProduct(product.id, {
+        is_active: !product.is_active,
+      });
       await refresh();
     } catch {
-      message.error("Не удалось изменить статус товара");
+      message.error("Не удалось изменить статус");
+    }
+  };
+
+  const handleDeleteProduct = async (product: Product) => {
+    try {
+      await catalogApi.deleteProduct(product.id);
+      message.success("Товар удалён");
+      await refresh();
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось удалить товар";
+      message.error(detail);
     }
   };
 
@@ -160,12 +175,24 @@ export default function AdminProductsPage() {
       await catalogApi.createCategory(newCategoryName.trim());
       message.success("Категория создана");
       setNewCategoryName("");
-      setCategoryModalOpen(false);
       await queryClient.invalidateQueries({ queryKey: ["categories"] });
     } catch (err: unknown) {
       const detail =
         // @ts-expect-error axios error shape
         err?.response?.data?.detail ?? "Не удалось создать категорию";
+      message.error(detail);
+    }
+  };
+
+  const handleDeleteCategory = async (cat: Category) => {
+    try {
+      await api.delete(`/v1/categories/${cat.id}`);
+      message.success("Категория удалена");
+      await queryClient.invalidateQueries({ queryKey: ["categories"] });
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось удалить категорию";
       message.error(detail);
     }
   };
@@ -176,12 +203,24 @@ export default function AdminProductsPage() {
       await catalogApi.createBrand(newBrandName.trim());
       message.success("Бренд создан");
       setNewBrandName("");
-      setBrandModalOpen(false);
       await queryClient.invalidateQueries({ queryKey: ["brands"] });
     } catch (err: unknown) {
       const detail =
         // @ts-expect-error axios error shape
         err?.response?.data?.detail ?? "Не удалось создать бренд";
+      message.error(detail);
+    }
+  };
+
+  const handleDeleteBrand = async (brand: Brand) => {
+    try {
+      await api.delete(`/v1/brands/${brand.id}`);
+      message.success("Бренд удалён");
+      await queryClient.invalidateQueries({ queryKey: ["brands"] });
+    } catch (err: unknown) {
+      const detail =
+        // @ts-expect-error axios error shape
+        err?.response?.data?.detail ?? "Не удалось удалить бренд";
       message.error(detail);
     }
   };
@@ -206,13 +245,12 @@ export default function AdminProductsPage() {
         </div>
         <Space>
           <Button onClick={() => setCategoryModalOpen(true)}>
-            + Категория
+            Категории
           </Button>
-          <Button onClick={() => setBrandModalOpen(true)}>+ Бренд</Button>
+          <Button onClick={() => setBrandModalOpen(true)}>Бренды</Button>
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            style={{ background: "#1f4d3a", borderColor: "#1f4d3a" }}
             onClick={openCreate}
           >
             Добавить товар
@@ -310,31 +348,48 @@ export default function AdminProductsPage() {
             },
             {
               title: "Статус",
-              dataIndex: "is_active",
-              width: 110,
-              render: (active: boolean) =>
-                active ? (
+              width: 220,
+              render: (_, product) => {
+                const hasStock = product.sizes.some((s) => s.stock > 0);
+                const statusTag = !product.is_active ? (
+                  <Tag color="red">Снят с продажи</Tag>
+                ) : hasStock ? (
                   <Tag color="green">В продаже</Tag>
                 ) : (
-                  <Tag color="red">Снят</Tag>
-                ),
+                  <Tag color="orange">Нет в наличии</Tag>
+                );
+                return (
+                  <Space>
+                    {statusTag}
+                    <Switch
+                      size="small"
+                      checked={product.is_active}
+                      onChange={() => handleToggleActive(product)}
+                    />
+                  </Space>
+                );
+              },
             },
             {
               title: "",
-              width: 110,
+              width: 100,
               render: (_, product) => (
-                <Space>
+                <Space size={4}>
                   <Button
                     type="text"
                     icon={<EditOutlined />}
                     onClick={() => openEdit(product)}
                   />
-                  <Button
-                    type="text"
-                    danger={product.is_active}
-                    icon={<DeleteOutlined />}
-                    onClick={() => handleDeactivate(product)}
-                  />
+                  <Popconfirm
+                    title="Удалить товар?"
+                    description="Товар будет окончательно удалён. Это действие нельзя отменить."
+                    okText="Удалить"
+                    cancelText="Отмена"
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => handleDeleteProduct(product)}
+                  >
+                    <Button type="text" danger icon={<DeleteOutlined />} />
+                  </Popconfirm>
                 </Space>
               ),
             },
@@ -342,7 +397,7 @@ export default function AdminProductsPage() {
         />
       </Card>
 
-      {/* Модалка создания/редактирования */}
+      {/* Модалка товара */}
       <Modal
         title={editing ? "Редактирование товара" : "Новый товар"}
         open={modalOpen}
@@ -415,18 +470,14 @@ export default function AdminProductsPage() {
                     >
                       <Form.Item
                         name={[field.name, "size"]}
-                        rules={[
-                          { required: true, message: "Размер" },
-                        ]}
+                        rules={[{ required: true, message: "Размер" }]}
                         style={{ marginBottom: 0 }}
                       >
                         <Input placeholder="42" style={{ width: 100 }} />
                       </Form.Item>
                       <Form.Item
                         name={[field.name, "stock"]}
-                        rules={[
-                          { required: true, message: "Остаток" },
-                        ]}
+                        rules={[{ required: true, message: "Остаток" }]}
                         style={{ marginBottom: 0 }}
                       >
                         <InputNumber
@@ -462,7 +513,11 @@ export default function AdminProductsPage() {
               maxCount={1}
               accept="image/*"
               beforeUpload={(file) => {
-                setImageFile({ uid: file.uid, name: file.name, originFileObj: file } as UploadFile);
+                setImageFile({
+                  uid: file.uid,
+                  name: file.name,
+                  originFileObj: file,
+                } as UploadFile);
                 return false;
               }}
               fileList={imageFile ? [imageFile] : []}
@@ -474,33 +529,95 @@ export default function AdminProductsPage() {
         </Form>
       </Modal>
 
-      {/* Модалка категории */}
+      {/* Модалка категорий */}
       <Modal
-        title="Новая категория"
+        title="Категории"
         open={categoryModalOpen}
         onCancel={() => setCategoryModalOpen(false)}
-        onOk={handleCreateCategory}
-        okText="Создать"
+        footer={null}
       >
-        <Input
-          placeholder="Например, Кроссовки"
-          value={newCategoryName}
-          onChange={(e) => setNewCategoryName(e.target.value)}
+        <Space style={{ marginBottom: 16, width: "100%" }}>
+          <Input
+            placeholder="Новая категория"
+            value={newCategoryName}
+            onChange={(e) => setNewCategoryName(e.target.value)}
+            onPressEnter={handleCreateCategory}
+          />
+          <Button type="primary" onClick={handleCreateCategory}>
+            Добавить
+          </Button>
+        </Space>
+        <List
+          size="small"
+          bordered
+          dataSource={categories}
+          locale={{ emptyText: "Категорий пока нет" }}
+          renderItem={(cat) => (
+            <List.Item
+              actions={[
+                <Popconfirm
+                  key="del"
+                  title="Удалить категорию?"
+                  onConfirm={() => handleDeleteCategory(cat)}
+                >
+                  <Button
+                    type="text"
+                    danger
+                    size="small"
+                    icon={<DeleteOutlined />}
+                  />
+                </Popconfirm>,
+              ]}
+            >
+              {cat.name}
+            </List.Item>
+          )}
         />
       </Modal>
 
-      {/* Модалка бренда */}
+      {/* Модалка брендов */}
       <Modal
-        title="Новый бренд"
+        title="Бренды"
         open={brandModalOpen}
         onCancel={() => setBrandModalOpen(false)}
-        onOk={handleCreateBrand}
-        okText="Создать"
+        footer={null}
       >
-        <Input
-          placeholder="Например, Nike"
-          value={newBrandName}
-          onChange={(e) => setNewBrandName(e.target.value)}
+        <Space style={{ marginBottom: 16, width: "100%" }}>
+          <Input
+            placeholder="Новый бренд"
+            value={newBrandName}
+            onChange={(e) => setNewBrandName(e.target.value)}
+            onPressEnter={handleCreateBrand}
+          />
+          <Button type="primary" onClick={handleCreateBrand}>
+            Добавить
+          </Button>
+        </Space>
+        <List
+          size="small"
+          bordered
+          dataSource={brands}
+          locale={{ emptyText: "Брендов пока нет" }}
+          renderItem={(brand) => (
+            <List.Item
+              actions={[
+                <Popconfirm
+                  key="del"
+                  title="Удалить бренд?"
+                  onConfirm={() => handleDeleteBrand(brand)}
+                >
+                  <Button
+                    type="text"
+                    danger
+                    size="small"
+                    icon={<DeleteOutlined />}
+                  />
+                </Popconfirm>,
+              ]}
+            >
+              {brand.name}
+            </List.Item>
+          )}
         />
       </Modal>
     </div>
