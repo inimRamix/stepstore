@@ -55,7 +55,7 @@ PRODUCTS = [
         "category": "Туфли",
         "price": 8990,
         "sizes": [("41", 3), ("42", 4), ("43", 2), ("44", 1)],
-        "image": "https://images.unsplash.com/photo-1614252369475-531eba835eb1?w=800",
+        "image": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800",
     },
     {
         "name": "Timberland 6-Inch Premium",
