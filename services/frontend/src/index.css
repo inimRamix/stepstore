@@ -4,9 +4,11 @@
 .ant-table-tbody > tr.ant-table-row-selected:hover > td {
   background: #d9e6df !important;
 }
-.ant-table-tbody > tr.ant-table-row-selected td,
-.ant-table-tbody > tr.ant-table-row-selected td * {
-  color: #1f1f1f !important;
+.ant-table-tbody > tr.ant-table-row-selected > td {
+  background: #e8f0eb !important;
+}
+.ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: #d9e6df !important;
 }
 .ant-menu-light .ant-menu-item-selected {
   border-left: 3px solid #1f4d3a;

@@ -278,8 +278,9 @@ export default function CartPage() {
               disabled={selectedItems.length === 0}
               onClick={openCheckout}
               style={{
-                background: "#1f4d3a",
-                borderColor: "#1f4d3a",
+                background: selectedItems.length === 0 ? "#a8c3b5" : "#1f4d3a",
+                borderColor: selectedItems.length === 0 ? "#a8c3b5" : "#1f4d3a",
+                color: selectedItems.length === 0 ? "#ffffff" : "#ffffff",
                 height: 48,
                 fontWeight: 600,
               }}
