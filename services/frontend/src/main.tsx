@@ -1,3 +1,4 @@
+import "./index.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { App as AntApp, ConfigProvider } from "antd";
 import ruRU from "antd/locale/ru_RU";
@@ -23,9 +24,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           },
           components: {
             Menu: {
-              itemSelectedBg: "#1f4d3a",
-              itemSelectedColor: "#ffffff",
-              itemHoverBg: "#e8f0eb",
+              itemSelectedBg: "#e8f0eb",
+              itemSelectedColor: "#1f4d3a",
+              itemHoverBg: "#f0f5f2",
             },
           },
         }}

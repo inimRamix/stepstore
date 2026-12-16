@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { App, Button, Card, InputNumber, Space, Spin, Tag, Typography } from "antd";
+import { App, Button, Card, InputNumber, Space, Spin, Tag, Typography, Result } from "antd";
 import { ArrowLeftOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -48,8 +48,16 @@ export default function ProductPage() {
   if (!product) {
     return (
       <div style={{ maxWidth: 1280, margin: "0 auto", padding: "48px 24px" }}>
-        <Title level={3}>Товар не найден</Title>
-        <Button onClick={() => navigate("/")}>Вернуться в каталог</Button>
+        <Result
+          status="404"
+          title="Такого товара нет"
+          subTitle="Возможно, продавец удалил его или в ссылке ошибка."
+          extra={
+            <Button type="primary" onClick={() => navigate("/")}>
+              В каталог
+            </Button>
+          }
+        />
       </div>
     );
   }

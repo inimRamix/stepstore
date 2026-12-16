@@ -7,7 +7,7 @@ export type OrderStatus =
   | "cancelled";
 
 export interface OrderItem {
-  product_id: string;
+  product_id: string | null;
   product_name: string;
   size: string;
   quantity: number;

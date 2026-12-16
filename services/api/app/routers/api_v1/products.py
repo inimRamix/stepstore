@@ -13,7 +13,6 @@ from fastapi import (
 )
 from fastapi.responses import Response
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -250,18 +249,8 @@ async def delete_product(
     if product.thumbnail_key:
         await storage.delete(product.thumbnail_key)
 
-    try:
-        await session.delete(product)
-        await session.commit()
-    except IntegrityError:
-        await session.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=(
-                "Товар используется в заказах и не может быть удалён. "
-                "Снимите его с продажи через статус."
-            ),
-        )
+    await session.delete(product)
+    await session.commit()
 
 
 def _media_type_from_key(key: str) -> str:

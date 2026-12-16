@@ -47,15 +47,6 @@ export default function CartPage() {
 
   const items = cart?.items ?? [];
 
-  const toggleSelect = (id: string) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const toggleAll = (checked: boolean) => {
     if (checked) setSelectedIds(new Set(items.map((i) => i.id)));
     else setSelectedIds(new Set());
@@ -160,15 +151,11 @@ export default function CartPage() {
           <Card style={{ borderRadius: 12 }}>
             <div style={{ marginBottom: 12 }}>
               <Checkbox
-                checked={
-                  items.length > 0 && selectedIds.size === items.length
-                }
-                indeterminate={
-                  selectedIds.size > 0 && selectedIds.size < items.length
-                }
+                checked={items.length > 0 && selectedIds.size === items.length}
+                indeterminate={selectedIds.size > 0 && selectedIds.size < items.length}
                 onChange={(e) => toggleAll(e.target.checked)}
               >
-                Выбрать всё
+                Все
               </Checkbox>
             </div>
 
@@ -178,6 +165,7 @@ export default function CartPage() {
               pagination={false}
               rowSelection={{
                 selectedRowKeys: Array.from(selectedIds),
+                hideSelectAll: true,
                 onSelect: (record, selected) => {
                   setSelectedIds((prev) => {
                     const next = new Set(prev);
@@ -276,9 +264,9 @@ export default function CartPage() {
             }}
           >
             <div style={{ textAlign: "right" }}>
-              <Text type="secondary" style={{ fontSize: 13 }}>
+              <div style={{ fontSize: 13, color: "#595959" }}>
                 Выбрано позиций: {selectedItems.length}
-              </Text>
+              </div>
               <div style={{ fontSize: 24, fontWeight: 700, color: "#1f4d3a" }}>
                 {formatPrice(selectedTotal)}
               </div>

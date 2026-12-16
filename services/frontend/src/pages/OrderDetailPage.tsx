@@ -116,7 +116,14 @@ export default function OrderDetailPage() {
               dataIndex: "product_name",
               render: (name: string, item) => (
                 <div>
-                  <div style={{ fontWeight: 600 }}>{name}</div>
+                  <div style={{ fontWeight: 600 }}>
+                    {name}
+                    {item.product_id === null && (
+                      <Tag color="default" style={{ marginLeft: 8 }}>
+                        Товар удалён
+                      </Tag>
+                    )}
+                  </div>
                   <div style={{ fontSize: 12, color: "#8c8c8c" }}>
                     Размер: {item.size}
                   </div>

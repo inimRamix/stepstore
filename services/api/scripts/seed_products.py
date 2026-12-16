@@ -1,7 +1,7 @@
 """Скрипт заполнения базы тестовыми товарами.
 
 Запуск:
-    docker compose exec api python scripts/seed_products.py
+    docker compose exec api python -m scripts.seed_products
 """
 
 import asyncio
@@ -144,7 +144,6 @@ async def seed() -> None:
                 await session.flush()
             brands[name] = brand
 
-        # 3. Товары
         created = 0
         for p in PRODUCTS:
             existing = await session.execute(

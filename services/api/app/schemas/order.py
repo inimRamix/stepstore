@@ -21,7 +21,7 @@ class OrderCreate(BaseModel):
 class OrderItemRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    product_id: UUID
+    product_id: UUID | None
     product_name: str
     size: str
     quantity: int

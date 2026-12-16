@@ -13,7 +13,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Switch,
   Table,
   Tag,
   Typography,
@@ -145,11 +144,9 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleToggleActive = async (product: Product) => {
+  const handleToggleActive = async (product: Product, isActive: boolean) => {
     try {
-      await catalogApi.updateProduct(product.id, {
-        is_active: !product.is_active,
-      });
+      await catalogApi.updateProduct(product.id, { is_active: isActive });
       await refresh();
     } catch {
       message.error("Не удалось изменить статус");
@@ -348,24 +345,23 @@ export default function AdminProductsPage() {
             },
             {
               title: "Статус",
-              width: 220,
+              width: 240,
               render: (_, product) => {
                 const hasStock = product.sizes.some((s) => s.stock > 0);
-                const statusTag = !product.is_active ? (
-                  <Tag color="red">Снят с продажи</Tag>
-                ) : hasStock ? (
-                  <Tag color="green">В продаже</Tag>
-                ) : (
-                  <Tag color="orange">Нет в наличии</Tag>
-                );
                 return (
                   <Space>
-                    {statusTag}
-                    <Switch
-                      size="small"
-                      checked={product.is_active}
-                      onChange={() => handleToggleActive(product)}
+                    <Select
+                      value={product.is_active}
+                      style={{ width: 160 }}
+                      onChange={(value) => handleToggleActive(product, value)}
+                      options={[
+                        { value: true, label: "В продаже" },
+                        { value: false, label: "Снят с продажи" },
+                      ]}
                     />
+                    {product.is_active && !hasStock && (
+                      <Tag color="orange">Нет в наличии</Tag>
+                    )}
                   </Space>
                 );
               },
