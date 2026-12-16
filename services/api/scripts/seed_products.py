@@ -49,15 +49,6 @@ PRODUCTS = [
         "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800",
     },
     {
-        "name": "Ralf Ringer Classic",
-        "description": "Классические кожаные туфли для деловых встреч.",
-        "brand": "Ralf Ringer",
-        "category": "Туфли",
-        "price": 8990,
-        "sizes": [("41", 3), ("42", 4), ("43", 2), ("44", 1)],
-        "image": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?w=800",
-    },
-    {
         "name": "Timberland 6-Inch Premium",
         "description": "Легендарные ботинки из нубука с водонепроницаемой пропиткой.",
         "brand": "Timberland",
